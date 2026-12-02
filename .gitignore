@@ -1,0 +1,8 @@
+*.log
+*.jsonl
+eve.json
+*.db
+*.pid
+*.key
+*.pem
+.env
