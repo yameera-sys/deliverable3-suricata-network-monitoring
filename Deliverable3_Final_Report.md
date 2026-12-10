@@ -1,6 +1,7 @@
 # DELIVERABLE 3 – SURICATA NETWORK MONITORING
 **Evidence commit:** `3960067`
 **Earlier report-only commit:** `707780a`
+**Latest HEAD:** `7a706c9`
 **Original documentation commit:** `77886bd` — 3 December 2026, 2:41 PM PST
 **Project:** Network Intrusion Detection and Alerting  
 **Tools:** Suricata, Splunk Enterprise, Linux Network Namespaces, Python  
@@ -139,8 +140,7 @@ The alert monitors Suricata events and identifies alerts with severity levels 1 
 
 The configured alert settings included:
 
-- Trigger condition: Per-result.
-- Schedule: Every minute (`* * * * *`).
+- Alert type: Real-time, as shown in the Splunk alert settings.
 - Dispatch window: Real-time (`rt` to `rt`).
 - Trigger condition: Per-result.
 - Expiration: 24 hours.
@@ -170,7 +170,7 @@ The duplicate-value investigation found one active monitor input for `/var/log/s
 
 The Splunk installation was running an Enterprise Trial. The licensing evidence records its expiry date as 11 January 2027. After the trial expires, the project documents the alerting limitation of the Free license. No paid licence is assumed for continued operation.
 
-The high-severity saved search and the ICMP multi-host saved search are scheduled every minute. The high-severity search uses a real-time dispatch window; the ICMP correlation search examines the preceding minute.
+The high-severity alert is configured as a real-time alert, with a real-time dispatch window. The separate ICMP multi-host correlation alert uses a scheduled search that runs every minute and examines the preceding minute.
 
 ## 10. Results and Evidence
 
