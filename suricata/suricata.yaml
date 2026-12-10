@@ -658,10 +658,11 @@ logging:
 # Linux high speed capture support
 af-packet:
   - interface: span-sensor
+    threads: 1
     # Number of receive threads. "auto" uses the number of cores
     #threads: auto
     # Default clusterid. AF_PACKET will load balance packets based on flow.
-    cluster-id: 99
+    cluster-id: 100
     # Default AF_PACKET cluster type. AF_PACKET can load balance per flow or per hash.
     # This is only supported for Linux kernel > 3.1
     # possible value are:
@@ -2143,7 +2144,7 @@ pfring:
     # Default clusterid.  PF_RING will load balance packets based on flow.
     # All threads/processes that will participate need to have the same
     # clusterid.
-    cluster-id: 99
+    cluster-id: 100
 
     # Default PF_RING cluster type. PF_RING can load balance per flow.
     # Possible values are:

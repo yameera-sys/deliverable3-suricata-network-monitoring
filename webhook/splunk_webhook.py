@@ -1,8 +1,9 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import json
 from datetime import datetime, timezone
+from pathlib import Path
 
-LOG_FILE = "/home/ameera/splunk_webhook_events.jsonl"
+LOG_FILE = Path.home() / "splunk_webhook_events.jsonl"
 
 class WebhookHandler(BaseHTTPRequestHandler):
     def do_POST(self):

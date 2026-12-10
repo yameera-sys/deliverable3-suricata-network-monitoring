@@ -1,3 +1,4 @@
 alert dns any any -> any any (msg:"LOCAL TEST - Suricata DNS Detection"; dns.query; content:"suricata.io"; nocase; sid:1000001; rev:1;)
 alert http $HOME_NET any -> $EXTERNAL_NET any (msg:"Deliverable 3 Test UA Detected"; flow:established,to_server; http.user_agent; content:"DELIVERABLE3-TEST"; nocase; classtype:policy-violation; priority:1; sid:1000002; rev:2;)
-alert icmp any any -> $HOME_NET any (msg:"LAB ICMP sweep"; itype:8; threshold:type threshold, track by_src, count 10, seconds 5; priority:2; sid:1000010; rev:1;)
+alert icmp any any -> $HOME_NET any (msg:"LAB ICMP sweep candidate"; itype:8; classtype:attempted-recon; priority:2; sid:1000010; rev:2;)
+alert icmp any any -> any any (msg:"LAB ICMP test"; itype:8; classtype:misc-activity; priority:3; sid:1000011; rev:1;)

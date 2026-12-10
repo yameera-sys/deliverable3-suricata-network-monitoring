@@ -55,12 +55,12 @@ The victim network was included in the configured `$HOME_NET` variable.
 The custom ICMP sweep detection rule was:
 
 ```text
-alert icmp any any -> $HOME_NET any (msg:"LAB ICMP sweep"; itype:8; threshold:type threshold, track by_src, count 10, seconds 5; priority:2; sid:1000010; rev:1;)
+alert icmp any any -> $HOME_NET any (msg:"LAB ICMP sweep candidate"; itype:8; classtype:attempted-recon; priority:2; sid:1000010; rev:2;)
 ```
 
-The rule identifies ICMP echo requests when a source sends 10 requests within a five-second period.
+SID 1000010 identifies individual ICMP echo requests directed at the victim network. Splunk performs the multi-host correlation by identifying traffic from one source to three or more distinct destinations within five seconds.
 
-The configuration was tested successfully. Suricata loaded 52,995 rules with zero failed and zero skipped rules.
+The configuration was tested successfully. Suricata loaded 52,996 rules with zero failed and zero skipped rules.
 
 ## 5. ICMP Sweep Detection Test
 
@@ -85,7 +85,22 @@ The test was successful, and Suricata generated an alert with the following deta
 | Severity | 2 |
 | Interface | span-sensor |
 
-This confirmed that Suricata successfully detected the configured ICMP sweep activity.
+This confirmed that Suricata successfully generated an individual ICMP candidate alert. The multi-host sweep decision is made by the Splunk correlation search, not by this individual Suricata rule.
+
+### Multi-host correlation and negative test
+
+The positive test sent ICMP traffic from `10.10.0.2` to four victim addresses: `10.10.0.3`, `10.10.0.4`, `10.10.0.5` and `10.10.0.6`. Splunk identified four distinct destinations within five seconds and triggered the multi-host correlation.
+
+The negative test sent five ICMP requests to a single destination at one-second intervals. The correlation search returned no multi-host sweep result. This demonstrates that ordinary single-destination ping traffic does not meet the three-distinct-destination threshold.
+
+SID `1000011` (`LAB ICMP test`) is used separately to verify live event ingestion and is excluded from the threat-alert panel.
+
+### Other custom detection rules
+
+- SID `1000001`: DNS query detection for `suricata.io`.
+- SID `1000002`: HTTP User-Agent detection for `DELIVERABLE3-TEST`.
+- SID `1000010`: Individual ICMP echo-request candidate detection.
+- SID `1000011`: ICMP smoke test for ingestion health.
 
 ## 6. Splunk Integration
 
@@ -99,13 +114,14 @@ Suricata EVE JSON logs were configured for forwarding into Splunk Enterprise.
 
 The input configuration was verified, and Splunk successfully indexed Suricata events.
 
-A dashboard was created with three visualisation panels:
+A dashboard was created with four panels:
 
-1. Latest Suricata IDS Alerts.
-2. Total Suricata Alerts.
-3. Suricata Alert Activity Over Time.
+1. Live Ingestion Health – SID 1000011, showing the last successful smoke-test ingestion.
+2. Latest Suricata IDS Alerts, excluding the smoke-test event.
+3. Total Suricata Alerts.
+4. Suricata Alert Activity Over Time.
 
-The dashboard provides a visual overview of detected security events.
+The dashboard provides an ingestion health check and a separate view of security alerts.
 
 ## 7. Splunk Alert Configuration
 
@@ -116,7 +132,9 @@ The alert monitors Suricata events and identifies alerts with severity levels 1 
 The configured alert settings included:
 
 - Trigger condition: Per-result.
-- Schedule: Every minute.
+- Schedule: Every minute (`* * * * *`).
+- Dispatch window: Real-time (`rt` to `rt`).
+- Trigger condition: Per-result.
 - Expiration: 24 hours.
 - Throttling: Disabled.
 
@@ -137,6 +155,14 @@ It accepts incoming JSON payloads, processes the received data and records event
 The integration was successfully tested using the custom ICMP sweep alert.
 
 The webhook received the alert payload and returned HTTP 200, confirming successful communication between Splunk and the Python receiver.
+
+## 9. Ingestion Investigation and Licensing
+
+The duplicate-value investigation found one active monitor input for `/var/log/suricata/eve.json`, using the `suricata` index and `_json` sourcetype. The investigated alert events had matching event and unique-raw-event counts. The dashboard search was simplified to avoid redundant JSON field extraction. The findings point to duplicate field extraction in the search as the likely cause of the duplicate-looking values, rather than confirmed duplicate raw-event ingestion.
+
+The Splunk installation was running an Enterprise Trial. The licensing evidence records its expiry date as 11 January 2027. After the trial expires, the project documents the alerting limitation of the Free license. No paid licence is assumed for continued operation.
+
+The high-severity saved search and the ICMP multi-host saved search are scheduled every minute. The high-severity search uses a real-time dispatch window; the ICMP correlation search examines the preceding minute.
 
 ## 9. Results and Evidence
 

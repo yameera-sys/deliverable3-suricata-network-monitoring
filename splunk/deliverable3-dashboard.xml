@@ -1,0 +1,187 @@
+
+<dashboard version="2" theme="light">
+    <label>Deliverable 3 - Suricata Network Security Monitoring</label>
+    <description>Network security monitoring dashboard displaying Suricata IDS alerts, ICMP sweep detection, traffic events, and security activity ingested into Splunk.</description>
+    <definition><![CDATA[
+{
+	"dataSources": {
+		"ds_Adx17bCb": {
+			"type": "ds.search",
+			"options": {
+				"query": "index=suricata event_type=alert \"LAB ICMP test\"\n| stats latest(_time) as last_seen\n| eval last_seen=strftime(last_seen,\"%Y-%m-%d %H:%M:%S\")\n| rename last_seen as \"Last successful ingestion\"\n| table \"Last successful ingestion\"",
+				"queryParameters": {
+					"earliest": "-24h@h",
+					"latest": "now",
+					"sampleRatio": 1
+				}
+			},
+			"name": "Live Ingestion Health _ SID 1000011 search"
+		},
+		"ds_XsXm2gOa": {
+			"type": "ds.search",
+			"options": {
+				"query": "index=suricata event_type=alert\n| eval sid=tonumber('alert.signature_id')\n| where sid != 1000011\n| table _time alert.signature alert.signature_id src_ip dest_ip alert.severity in_iface\n| sort - _time"
+			},
+			"name": "Suricata_Alerts"
+		},
+		"ds_1UpgbyTj": {
+			"type": "ds.search",
+			"options": {
+				"query": "index=suricata event_type=alert\n| stats count as total_alerts"
+			},
+			"name": "Total_Suricata_Alerts"
+		},
+		"ds_D9xP6yfd": {
+			"type": "ds.search",
+			"options": {
+				"query": "index=suricata event_type=alert\n| timechart span=1m count as alerts"
+			},
+			"name": "Alert_Activity_Over_Time"
+		}
+	},
+	"visualizations": {
+		"viz_9Xq3wopt": {
+			"type": "splunk.table",
+			"options": {
+				"count": 20,
+				"dataOverlayMode": "none",
+				"drilldown": "none",
+				"showRowNumbers": false,
+				"showInternalFields": false
+			},
+			"dataSources": {
+				"primary": "ds_Adx17bCb"
+			},
+			"title": "Live Ingestion Health – SID 1000011"
+		},
+		"viz_wWlOweCP": {
+			"type": "splunk.table",
+			"dataSources": {
+				"primary": "ds_XsXm2gOa"
+			},
+			"title": "Latest Suricata IDS Alerts",
+			"description": "Recent intrusion detection alerts captured by Suricata and ingested into Splunk, including ICMP sweep activity."
+		},
+		"viz_p2odXmHk": {
+			"type": "splunk.singlevalue",
+			"dataSources": {
+				"primary": "ds_1UpgbyTj"
+			},
+			"title": "Total Suricata Alerts",
+			"description": "Total number of Suricata intrusion detection alerts recorded within the selected time range."
+		},
+		"viz_9nRDpql0": {
+			"type": "splunk.line",
+			"dataSources": {
+				"primary": "ds_D9xP6yfd"
+			},
+			"title": "Suricata Alert Activity Over Time",
+			"description": "Timeline showing the frequency of Suricata intrusion detection alerts within the selected time range."
+		}
+	},
+	"applicationProperties": {},
+	"inputs": {
+		"input_global_trp": {
+			"type": "input.timerange",
+			"options": {
+				"token": "global_time",
+				"defaultValue": "-24h@h,now"
+			},
+			"title": "Global Time Range"
+		}
+	},
+	"layout": {
+		"options": {},
+		"globalInputs": [
+			"input_global_trp"
+		],
+		"tabs": {
+			"items": [
+				{
+					"layoutId": "layout_1",
+					"label": "New tab"
+				}
+			]
+		},
+		"layoutDefinitions": {
+			"layout_1": {
+				"type": "grid",
+				"structure": [
+					{
+						"item": "viz_wWlOweCP",
+						"type": "block",
+						"position": {
+							"x": 0,
+							"y": 0,
+							"w": 1440,
+							"h": 400
+						}
+					},
+					{
+						"item": "viz_p2odXmHk",
+						"type": "block",
+						"position": {
+							"x": 0,
+							"y": 400,
+							"w": 1440,
+							"h": 400
+						}
+					},
+					{
+						"item": "viz_9nRDpql0",
+						"type": "block",
+						"position": {
+							"x": 0,
+							"y": 800,
+							"w": 1440,
+							"h": 400
+						}
+					},
+					{
+						"item": "viz_9Xq3wopt",
+						"type": "block",
+						"position": {
+							"x": 0,
+							"y": 1200,
+							"w": 1440,
+							"h": 300
+						}
+					}
+				],
+				"options": {
+					"width": 1440,
+					"height": 960
+				}
+			}
+		}
+	},
+	"title": "Deliverable 3 - Suricata Network Security Monitoring",
+	"description": "Network security monitoring dashboard displaying Suricata IDS alerts, ICMP sweep detection, traffic events, and security activity ingested into Splunk.",
+	"defaults": {
+		"dataSources": {
+			"ds.search": {
+				"options": {
+					"queryParameters": {
+						"latest": "$global_time.latest$",
+						"earliest": "$global_time.earliest$"
+					}
+				}
+			},
+			"ds.spl2": {
+				"options": {
+					"queryParameters": {
+						"latest": "$global_time.latest$",
+						"earliest": "$global_time.earliest$"
+					}
+				}
+			}
+		},
+		"visualizations": {
+			"global": {
+				"showProgressBar": true
+			}
+		}
+	}
+}
+    ]]></definition>
+</dashboard>
