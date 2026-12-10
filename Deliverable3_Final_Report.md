@@ -1,5 +1,6 @@
 # DELIVERABLE 3 – SURICATA NETWORK MONITORING
-
+**Final Commit:** `77886bd`
+**Commit Date:** 3 December 2026, 2:41 PM PST
 **Project:** Network Intrusion Detection and Alerting  
 **Tools:** Suricata, Splunk Enterprise, Linux Network Namespaces, Python  
 **Repository:** https://github.com/yameera-sys/deliverable3-suricata-network-monitoring
