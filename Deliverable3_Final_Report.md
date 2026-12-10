@@ -1,6 +1,7 @@
 # DELIVERABLE 3 – SURICATA NETWORK MONITORING
-**Final Commit:** `77886bd`
-**Commit Date:** 3 December 2026, 2:41 PM PST
+**Evidence commit:** `3960067`
+**Earlier report-only commit:** `707780a`
+**Original documentation commit:** `77886bd` — 3 December 2026, 2:41 PM PST
 **Project:** Network Intrusion Detection and Alerting  
 **Tools:** Suricata, Splunk Enterprise, Linux Network Namespaces, Python  
 **Repository:** https://github.com/yameera-sys/deliverable3-suricata-network-monitoring
@@ -63,6 +64,10 @@ SID 1000010 identifies individual ICMP echo requests directed at the victim netw
 
 The configuration was tested successfully. Suricata loaded 52,996 rules with zero failed and zero skipped rules.
 
+### Suricata configuration changes
+
+The active AF_PACKET capture configuration uses `span-sensor`, with `threads: 1` added and `cluster-id` changed from `99` to `100`. The PF_RING configuration also had its `cluster-id` changed from `99` to `100`, although PF_RING is not the active capture method.
+
 ## 5. ICMP Sweep Detection Test
 
 The detection test was generated from the attacker namespace using:
@@ -124,6 +129,8 @@ A dashboard was created with four panels:
 
 The dashboard provides an ingestion health check and a separate view of security alerts.
 
+The dashboard displayed 31 alert events during the recorded lab testing. This represents generated alert events, not 31 distinct tests. The lab scenarios included ICMP candidate detection, multi-host sweep testing, single-destination negative testing, and ingestion smoke tests. The count should not be interpreted as 31 confirmed attacks.
+
 ## 7. Splunk Alert Configuration
 
 A high-severity alert named **Suricata - High Severity Threat Detection** was configured.
@@ -165,7 +172,7 @@ The Splunk installation was running an Enterprise Trial. The licensing evidence 
 
 The high-severity saved search and the ICMP multi-host saved search are scheduled every minute. The high-severity search uses a real-time dispatch window; the ICMP correlation search examines the preceding minute.
 
-## 9. Results and Evidence
+## 10. Results and Evidence
 
 The following activities were successfully completed:
 
@@ -184,7 +191,7 @@ The following activities were successfully completed:
 
 The screenshots and technical evidence are included in the project's `screenshots` directory.
 
-## 10. Conclusion
+## 11. Conclusion
 
 The project successfully demonstrated an end-to-end network intrusion detection and alerting workflow.
 
@@ -194,7 +201,7 @@ The webhook integration further demonstrated how detected security events can be
 
 The project provided practical experience in network monitoring, intrusion detection, traffic analysis, SIEM integration and security alert automation.
 
-## 11. Project Repository
+## 12. Project Repository
 
 GitHub repository:
 
