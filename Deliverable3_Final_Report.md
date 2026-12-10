@@ -129,7 +129,7 @@ A dashboard was created with four panels:
 
 The dashboard provides an ingestion health check and a separate view of security alerts.
 
-The dashboard displayed 31 alert events during the recorded lab testing. This represents generated alert events, not 31 distinct tests. The lab scenarios included ICMP candidate detection, multi-host sweep testing, single-destination negative testing, and ingestion smoke tests. The count should not be interpreted as 31 confirmed attacks.
+The dashboard displayed 31 Suricata alert events on 2 December 2026. A Splunk search restricted to that date confirmed the breakdown: 25 events from SID 1000011 (`LAB ICMP test`), used for ingestion health verification, and 6 events from SID 1000010 (`LAB ICMP sweep`), used for ICMP detection testing. These were generated lab events, not 31 separate attacks. The Total Suricata Alerts panel included both signatures, while the Latest Suricata IDS Alerts panel excluded SID 1000011 to keep ingestion smoke tests separate from threat alerts.
 
 ## 7. Splunk Alert Configuration
 
